@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drishti AI — Intelligent Outdoor Advertising</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --saffron:#e8820c;
+  --saffron2:#f5a623;
+  --saffron-dim:rgba(232,130,12,.1);
+  --blue:#4d9fff;
+  --blue-dim:rgba(26,107,204,.08);
+  --charcoal:#0e0e0e;
+  --charcoal2:#181818;
+  --charcoal3:#222222;
+  --border:#252525;
+  --text-light:#e8e4dc;
+  --text-muted:#7a7672;
+}
+html{scroll-behavior:smooth}
+body{background:var(--charcoal);color:var(--text-light);font-family:'Outfit',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden;cursor:none}
+.ms{font-family:'Material Symbols Rounded';font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;font-size:22px;user-select:none}
+
+/* ─── CURSOR ─── */
+#c-orb{position:fixed;pointer-events:none;z-index:9990;border-radius:50%;width:300px;height:300px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(232,130,12,.1) 0%,rgba(232,130,12,.02) 50%,transparent 70%);transition:width .5s,height .5s}
+#c-ring{position:fixed;pointer-events:none;z-index:9995;border-radius:50%;width:34px;height:34px;border:1.5px solid rgba(232,130,12,.5);transform:translate(-50%,-50%);transition:width .3s cubic-bezier(.23,1,.32,1),height .3s cubic-bezier(.23,1,.32,1),border-color .3s,background .3s}
+#c-dot{position:fixed;pointer-events:none;z-index:9998;border-radius:50%;width:5px;height:5px;background:var(--saffron);transform:translate(-50%,-50%);transition:width .15s,height .15s,background .2s}
+#c-label{position:fixed;pointer-events:none;z-index:9999;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--saffron);white-space:nowrap;opacity:0;transform:translate(16px,-50%);transition:opacity .2s}
+#c-ripple-wrap{position:fixed;inset:0;pointer-events:none;z-index:9988;overflow:hidden}
+.c-ripple{position:absolute;border-radius:50%;border:1px solid rgba(232,130,12,.3);transform:translate(-50%,-50%) scale(0);animation:cRipple .8s ease-out forwards}
+@keyframes cRipple{to{transform:translate(-50%,-50%) scale(4);opacity:0}}
+#pcanvas{position:fixed;inset:0;pointer-events:none;z-index:9987}
+
+body.cs-hover #c-ring{width:50px;height:50px;border-color:rgba(232,130,12,.8);background:rgba(232,130,12,.04)}
+body.cs-hover #c-dot{width:3px;height:3px}
+body.cs-hover #c-label{opacity:1}
+body.cs-cta #c-ring{width:68px;height:68px;border:2px solid var(--saffron);background:rgba(232,130,12,.07)}
+body.cs-cta #c-orb{background:radial-gradient(circle,rgba(232,130,12,.17) 0%,transparent 65%)}
+body.cs-cta #c-dot{background:var(--saffron2);width:7px;height:7px}
+body.cs-cta #c-label{opacity:1;color:var(--saffron2)}
+body.cs-scan #c-ring{width:84px;height:84px;border-color:rgba(77,159,255,.6);background:rgba(77,159,255,.04);animation:scanPulse 1.2s ease-in-out infinite}
+body.cs-scan #c-orb{background:radial-gradient(circle,rgba(77,159,255,.09) 0%,transparent 65%)}
+body.cs-scan #c-dot{background:var(--blue)}
+body.cs-scan #c-label{opacity:1;color:var(--blue)}
+body.cs-read #c-ring{width:42px;height:42px;border-color:rgba(255,255,255,.25);background:transparent}
+body.cs-read #c-dot{width:3px;height:3px;background:#fff}
+@keyframes scanPulse{0%,100%{box-shadow:0 0 0 0 rgba(77,159,255,.28)}60%{box-shadow:0 0 0 12px rgba(77,159,255,0)}}
+.mag{transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.tilt{transform-style:preserve-3d;transition:transform .2s ease}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:20px 60px;background:linear-gradient(to bottom,rgba(10,10,10,.97) 0%,transparent 100%)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:1px;color:#fff;text-decoration:none;cursor:none}
+.nav-logo span{color:var(--saffron)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);text-decoration:none;transition:color .2s;cursor:none}
+.nav-links a:hover{color:var(--saffron)}
+.nav-cta{background:var(--saffron);color:#000;padding:10px 24px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border-radius:2px;transition:background .2s;text-decoration:none;cursor:none}
+.nav-cta:hover{background:var(--saffron2)}
+
+/* ─── SHARED ─── */
+section{position:relative;z-index:1}
+.s-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--saffron);margin-bottom:18px}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,5vw,62px);font-weight:600;line-height:1.05;color:#fff;margin-bottom:18px}
+.s-title em{font-style:italic;font-weight:300;color:var(--saffron)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:none}
+.btn-primary{background:var(--saffron);color:#000;padding:15px 34px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:none;border-radius:2px;border:none;transition:background .2s;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:var(--saffron2)}
+.btn-outline{border:1px solid var(--text-muted);color:var(--text-muted);background:transparent;padding:15px 34px;font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;cursor:none;border-radius:2px;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-outline:hover{border-color:#fff;color:#fff}
+.btn-ghost{color:var(--text-muted);font-size:13px;text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:2px;transition:color .2s,border-color .2s;cursor:none}
+.btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 60px 80px;position:relative;overflow:hidden}
+
+/* VIDEO BG */
+#hero-video-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
+#hero-video-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;pointer-events:none}
+#hero-video-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,14,14,.72) 0%,rgba(14,14,14,.45) 40%,rgba(14,14,14,.72) 100%),radial-gradient(ellipse at 60% 40%,rgba(232,130,12,.06) 0%,transparent 60%);pointer-events:none}
+
+#hero-grid{position:absolute;inset:0;z-index:1;background-image:linear-gradient(rgba(232,130,12,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,130,12,.05) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;transition:background-position .06s ease}
+.hero-glow-a{position:absolute;z-index:1;top:-180px;right:-180px;width:640px;height:640px;background:radial-gradient(circle,rgba(232,130,12,.09) 0%,transparent 65%);pointer-events:none}
+.hero-glow-b{position:absolute;z-index:1;bottom:-260px;left:-80px;width:560px;height:560px;background:radial-gradient(circle,rgba(26,107,204,.06) 0%,transparent 65%);pointer-events:none}
+#hero-follow{position:absolute;z-index:1;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(232,130,12,.06) 0%,transparent 65%);pointer-events:none;transform:translate(-50%,-50%);transition:left .1s ease,top .1s ease;left:70%;top:50%}
+.live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--blue-dim);border:1px solid rgba(77,159,255,.18);border-radius:999px;padding:6px 16px;font-family:'DM Mono',monospace;font-size:11px;color:var(--blue);margin-bottom:24px;width:fit-content;opacity:0;animation:fadeUp .8s .1s forwards}
+.live-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;animation:pulse 2s infinite}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--saffron);margin-bottom:28px;opacity:0;animation:fadeUp .8s .25s forwards}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(54px,8vw,108px);font-weight:600;line-height:.9;letter-spacing:-1px;color:#fff;max-width:860px;margin-bottom:30px;opacity:0;animation:fadeUp .9s .45s forwards}
+.hero h1 em{font-style:italic;font-weight:300;color:var(--saffron)}
+.hero-sub{font-size:17px;font-weight:300;color:var(--text-muted);max-width:500px;line-height:1.75;margin-bottom:48px;opacity:0;animation:fadeUp .8s .65s forwards}
+.hero-actions{display:flex;align-items:center;gap:24px;opacity:0;animation:fadeUp .8s .85s forwards}
+.hero-stats{display:flex;gap:56px;margin-top:80px;padding-top:40px;border-top:1px solid var(--border);opacity:0;animation:fadeUp .8s 1.1s forwards;flex-wrap:wrap}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:600;color:#fff;line-height:1}
+.stat-num span{color:var(--saffron)}
+.stat-label{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
+
+/* ─── TICKER ─── */
+.ticker{background:var(--saffron);padding:11px 0;overflow:hidden;white-space:nowrap;cursor:none}
+.ticker-track{display:inline-flex;animation:ticker 34s linear infinite}
+.ticker-track:hover{animation-play-state:paused}
+.ticker-item{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#000;padding:0 48px}
+.ticker-sep{color:rgba(0,0,0,.35)}
+
+/* ─── PROBLEM ─── */
+.problem{padding:120px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;border-top:1px solid var(--border);overflow:hidden}
+#prob-video-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
+#prob-video-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none;filter:saturate(.75) brightness(.9);mix-blend-mode:screen}
+#prob-video-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(14,14,14,.55) 100%),linear-gradient(to bottom,rgba(14,14,14,.5) 0%,transparent 20%,transparent 80%,rgba(14,14,14,.6) 100%);pointer-events:none}
+.problem > *:not(#prob-video-wrap){position:relative;z-index:2}
+.problem-text p{font-size:15px;color:var(--text-muted);line-height:1.85;margin-bottom:16px}
+.problem-text p strong{color:var(--text-light);font-weight:500}
+.pcards{display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--charcoal2);border:1px solid var(--border);border-left:2px solid var(--saffron);padding:20px 24px;transition:transform .25s cubic-bezier(.23,1,.32,1),border-left-color .2s,box-shadow .25s;cursor:none;position:relative;overflow:hidden}
+.pcard::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(232,130,12,.04),transparent);opacity:0;transition:opacity .3s}
+.pcard:hover{transform:translateX(5px);border-left-color:var(--saffron2);box-shadow:-3px 0 20px rgba(232,130,12,.08)}
+.pcard:hover::after{opacity:1}
+.pcard-head{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.pcard-head .ms{font-size:16px;color:var(--saffron)}
+.pcard-title{font-size:14px;font-weight:500;color:#fff}
+.pcard-desc{font-size:13px;color:var(--text-muted);line-height:1.6}
+
+/* ─── HOW ─── */
+.how{padding:120px 60px;background:var(--charcoal2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.how-header{text-align:center;margin-bottom:72px}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border)}
+.how-step{background:var(--charcoal2);padding:38px 26px;position:relative;transition:background .25s,transform .3s cubic-bezier(.23,1,.32,1);cursor:none;overflow:hidden}
+.how-step::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--saffron);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.23,1,.32,1)}
+.how-step:hover{background:var(--charcoal3);transform:translateY(-5px)}
+.how-step:hover::after{transform:scaleX(1)}
+.step-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--saffron);letter-spacing:2px;margin-bottom:18px;display:block}
+.step-icon{width:44px;height:44px;background:var(--saffron-dim);border:1px solid rgba(232,130,12,.22);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:background .2s,transform .3s}
+.step-icon .ms{font-size:20px;color:var(--saffron)}
+.how-step:hover .step-icon{background:rgba(232,130,12,.14);transform:scale(1.1) rotate(-3deg)}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#fff;margin-bottom:9px}
+.step-desc{font-size:13px;color:var(--text-muted);line-height:1.7}
+
+/* ─── BILLBOARD DEMO ─── */
+.demo-section{padding:120px 60px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+#demo-video-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
+#demo-video-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;pointer-events:none;filter:saturate(.8) brightness(.85);mix-blend-mode:screen}
+#demo-video-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 50%,transparent 25%,rgba(14,14,14,.5) 100%),linear-gradient(to right,rgba(14,14,14,.72) 0%,rgba(14,14,14,.3) 45%,rgba(14,14,14,.2) 100%),linear-gradient(to bottom,rgba(14,14,14,.55) 0%,transparent 18%,transparent 82%,rgba(14,14,14,.55) 100%);pointer-events:none}
+.demo-section > *:not(#demo-video-wrap){position:relative;z-index:2}
+.demo-inner{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+.bb-controls{display:flex;flex-direction:column;gap:9px;margin-top:28px}
+.ctx-btn{background:var(--charcoal2);border:1px solid var(--border);padding:13px 18px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);cursor:none;transition:all .2s;border-radius:2px;text-align:left;display:flex;align-items:center;gap:10px}
+.ctx-btn .cb-icon{font-size:14px;color:var(--text-muted);transition:color .2s;font-family:'Material Symbols Rounded';font-style:normal}
+.ctx-btn:hover{background:var(--charcoal3);color:var(--text-light);border-color:rgba(232,130,12,.28)}
+.ctx-btn:hover .cb-icon{color:var(--saffron)}
+.ctx-btn.active{background:var(--charcoal3);border-color:var(--saffron);color:#fff}
+.ctx-btn.active .cb-icon{color:var(--saffron)}
+.bb-frame{background:var(--charcoal3);border:2px solid var(--border);border-radius:8px;padding:8px;box-shadow:0 0 60px rgba(0,0,0,.6);position:relative}
+.bb-frame::before{content:'DRISHTI AI · LIVE SCREEN';position:absolute;top:-22px;left:0;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(232,130,12,.4)}
+.bb-inner{border-radius:4px;overflow:hidden;position:relative;aspect-ratio:16/9}
+#bb-content{width:100%;height:100%;padding:28px;display:flex;flex-direction:column;justify-content:space-between;transition:background .7s ease;background:linear-gradient(135deg,#1a0a00,#2d1500);position:relative;overflow:hidden}
+.bb-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
+#bb-scan{position:absolute;left:0;right:0;height:1.5px;top:20%;opacity:.55;background:linear-gradient(90deg,transparent,rgba(232,130,12,.7),transparent);pointer-events:none;transition:background .5s}
+.bb-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
+#bb-tag{padding:4px 11px;border-radius:2px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;display:inline-block;transition:all .5s}
+.bb-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:rgba(255,255,255,.28);text-transform:uppercase}
+.bb-mid{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;padding:8px 0}
+#bb-title{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,32px);font-weight:600;line-height:1.15;margin-bottom:10px;white-space:pre-line;transition:color .5s}
+#bb-sub{font-family:'Outfit',sans-serif;font-size:12px;font-weight:300;line-height:1.6;white-space:pre-line;transition:color .5s}
+.bb-bot{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.bb-qr{width:44px;height:44px;border:1.5px solid rgba(255,255,255,.18);border-radius:3px;display:flex;align-items:center;justify-content:center;transition:border-color .5s}
+.bb-qr .ms{font-size:22px;color:rgba(255,255,255,.45)}
+.bb-sig{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:rgba(255,255,255,.22);text-transform:uppercase}
+
+/* ─── SCENARIOS ─── */
+.scenarios{padding:120px 60px;border-bottom:1px solid var(--border)}
+.tab-row{display:flex;border:1px solid var(--border);border-radius:2px;overflow:hidden;margin:40px 0 48px;width:fit-content}
+.tab-btn{padding:12px 28px;background:transparent;border:none;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);cursor:none;transition:all .2s;border-right:1px solid var(--border)}
+.tab-btn:last-child{border-right:none}
+.tab-btn.active{background:var(--saffron);color:#000;font-weight:600}
+.tab-btn:hover:not(.active){background:var(--charcoal3);color:#fff}
+.tab-panel{display:none}
+.tab-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.tab-desc{font-size:15px;color:var(--text-muted);line-height:1.85;margin-bottom:28px}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:11px}
+.feat-list li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text-light);line-height:1.6}
+.feat-list li .ms{font-size:14px;color:var(--saffron);margin-top:2px;flex-shrink:0}
+.data-card{background:var(--charcoal2);border:1px solid var(--border);border-radius:5px;padding:28px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
+.data-card::before{content:'AI LIVE';position:absolute;top:12px;right:14px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--saffron);opacity:.4}
+.data-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--charcoal);border-radius:2px;transition:background .15s}
+.data-row:hover{background:#1c1c1c}
+.dk{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:1px}
+.dv{font-family:'DM Mono',monospace;font-size:11px;color:var(--saffron);font-weight:500}
+.dv.green{color:#4dcc8f}
+.dv.blue{color:var(--blue)}
+.dv.blink::after{content:'_';animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ─── IMPACT ─── */
+.impact{padding:120px 60px;background:var(--charcoal);text-align:center;border-bottom:1px solid var(--border)}
+.impact-header{margin-bottom:72px}
+.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:60px}
+.icell{background:var(--charcoal);padding:48px 20px;text-align:center;transition:background .25s,transform .3s cubic-bezier(.23,1,.32,1);cursor:none;position:relative;overflow:hidden}
+.icell-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(232,130,12,.07) 0%,transparent 60%);opacity:0;transition:opacity .3s}
+.icell:hover{background:var(--charcoal2);transform:translateY(-6px)}
+.icell:hover .icell-glow{opacity:1}
+.inum{font-family:'Cormorant Garamond',serif;font-size:58px;font-weight:600;color:#fff;line-height:1;margin-bottom:10px}
+.inum span{color:var(--saffron)}
+.ilabel{font-size:11px;color:var(--text-muted);letter-spacing:1px;line-height:1.5}
+
+/* ─── BRANDS ─── */
+.brands{padding:80px 60px;border-bottom:1px solid var(--border)}
+.brands-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--text-muted);text-align:center;margin-bottom:36px}
+.brands-grid{display:flex;flex-wrap:wrap;justify-content:center;border:1px solid var(--border)}
+.brand-item{padding:22px 38px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text-muted);letter-spacing:1px;transition:color .2s,background .2s,transform .2s;cursor:none;position:relative;overflow:hidden}
+.brand-item::after{content:'';position:absolute;inset:0;background:var(--saffron-dim);opacity:0;transition:opacity .25s}
+.brand-item:hover{color:var(--saffron);transform:scale(1.05)}
+.brand-item:hover::after{opacity:1}
+
+/* ─── QUOTE ─── */
+.quote-section{padding:120px 60px;background:var(--charcoal2);border-bottom:1px solid var(--border)}
+.quote-inner{max-width:760px;margin:0 auto;text-align:center}
+.quote-mark{font-family:'Cormorant Garamond',serif;font-size:96px;line-height:.4;color:var(--saffron);opacity:.25;display:block;margin-bottom:28px}
+.quote-text{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,32px);font-weight:300;font-style:italic;color:#fff;line-height:1.45;margin-bottom:30px}
+.quote-attr{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--saffron)}
+
+/* ─── WHY NOW ─── */
+.whynow{padding:120px 60px;border-bottom:1px solid var(--border)}
+.whynow-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
+.witem{padding:34px;background:var(--charcoal2);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s cubic-bezier(.23,1,.32,1);cursor:none}
+.witem:hover{border-color:rgba(232,130,12,.35);transform:translateY(-4px)}
+.witem-bar{position:absolute;top:0;left:0;right:0;height:2px;background:var(--saffron);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.23,1,.32,1)}
+.witem:hover .witem-bar{transform:scaleX(1)}
+.wnum{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:300;color:rgba(232,130,12,.1);line-height:1;position:absolute;right:18px;top:10px}
+.witem-icon{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.witem-icon .ms{font-size:20px;color:var(--saffron)}
+.wtitle{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:#fff;margin-bottom:10px}
+.wdesc{font-size:13px;color:var(--text-muted);line-height:1.7}
+
+/* ─── PARTNER ─── */
+.partner{padding:120px 60px;background:var(--charcoal2);border-bottom:1px solid var(--border)}
+.partner-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.partner-title{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,52px);font-weight:600;color:#fff;line-height:1.05;margin-bottom:20px}
+.partner-title em{font-style:italic;color:var(--saffron)}
+.partner-desc{font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:34px}
+.partner-points{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:34px}
+.partner-points li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-light)}
+.partner-points li .ms{font-size:16px;color:var(--saffron)}
+.pilot-card{background:var(--charcoal);border:1px solid var(--border);border-radius:5px;overflow:hidden;transition:box-shadow .35s}
+.pilot-card:hover{box-shadow:0 0 50px rgba(232,130,12,.08)}
+.pilot-header{background:var(--saffron);padding:20px 28px}
+.pilot-header h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:#000;margin-bottom:2px}
+.pilot-header p{font-size:11px;color:rgba(0,0,0,.5);letter-spacing:1.5px;text-transform:uppercase}
+.pilot-body{padding:24px 28px}
+.pilot-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);transition:padding-left .15s}
+.pilot-row:last-child{border-bottom:none}
+.pilot-row:hover{padding-left:4px}
+.pk{font-size:12px;color:var(--text-muted)}
+.pv{font-family:'DM Mono',monospace;font-size:12px;color:#fff;font-weight:500}
+.pv.ac{color:var(--saffron)}
+
+/* ─── CTA ─── */
+.cta-sec{padding:160px 60px;text-align:center;position:relative;overflow:hidden}
+.cta-glow{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(232,130,12,.07) 0%,transparent 65%);pointer-events:none}
+.cta-h{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,7vw,90px);font-weight:600;color:#fff;line-height:.95;margin-bottom:26px}
+.cta-h em{font-style:italic;color:var(--saffron)}
+.cta-p{font-size:17px;color:var(--text-muted);max-width:500px;margin:0 auto 48px;line-height:1.75}
+.cta-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+
+/* ─── FOOTER ─── */
+footer{padding:40px 60px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text-muted)}
+.footer-logo span{color:var(--saffron)}
+.footer-tag{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:2px}
+.footer-copy{font-size:10px;color:var(--text-muted);letter-spacing:1px}
+
+/* ─── KEYFRAMES ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  .hero,.problem,.how,.demo-section,.scenarios,.impact,.brands,.quote-section,.whynow,.partner,.cta-sec,footer{padding-left:20px;padding-right:20px}
+  .problem,.tab-panel.active,.partner-inner,.whynow-grid,.demo-inner{grid-template-columns:1fr}
+  .how-grid,.impact-grid{grid-template-columns:1fr 1fr}
+  .hero-stats{gap:24px}
+  body{cursor:auto}
+  #c-orb,#c-ring,#c-dot,#c-label,#pcanvas,#c-ripple-wrap{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<canvas id="pcanvas"></canvas>
+<div id="c-ripple-wrap"></div>
+<div id="c-orb"></div>
+<div id="c-ring"></div>
+<div id="c-dot"></div>
+<div id="c-label"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Drishti<span>AI</span></a>
+  <ul class="nav-links">
+    <li><a href="#how" data-cursor="hover" data-clabel="SYSTEM">System</a></li>
+    <li><a href="#demo" data-cursor="scan" data-clabel="DEMO">Live demo</a></li>
+    <li><a href="#scenarios" data-cursor="hover" data-clabel="USE CASES">Use cases</a></li>
+    <li><a href="#partner" data-cursor="cta" data-clabel="PARTNER">Partner</a></li>
+  </ul>
+  <a href="#partner" class="nav-cta mag" data-cursor="cta" data-clabel="GET IN TOUCH">Get in touch</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+
+  <!-- VIDEO BACKGROUND -->
+  <div id="hero-video-wrap">
+    <video autoplay muted loop playsinline preload="auto" src="001.mp4"></video>
+    <div id="hero-video-overlay"></div>
+  </div>
+
+  <div id="hero-grid"></div>
+  <div class="hero-glow-a"></div>
+  <div class="hero-glow-b"></div>
+  <div id="hero-follow"></div>
+
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    <span id="live-count">0</span>&nbsp;impressions tracked today
+  </div>
+
+  <div class="hero-eyebrow">Drishti AI &nbsp;·&nbsp; दृष्टि &nbsp;·&nbsp; Intelligent Outdoor Advertising · Bengaluru</div>
+
+  <h1>Your billboard<br>has <em>eyes</em> now.</h1>
+
+  <p class="hero-sub">Drishti AI transforms static outdoor screens into intelligent advertising platforms — reading audiences, understanding environments, serving the right message at the exact right moment.</p>
+
+  <div class="hero-actions">
+    <a href="#partner" class="btn-primary mag" data-cursor="cta" data-clabel="PARTNER WITH US">Partner with us</a>
+    <a href="#how" class="btn-ghost" data-cursor="hover" data-clabel="EXPLORE">See how it works →</a>
+  </div>
+
+  <div class="hero-stats">
+    <div><div class="stat-num">3<span>×</span></div><div class="stat-label">Higher ad revenue per screen</div></div>
+    <div><div class="stat-num">2<span>s</span></div><div class="stat-label">AI decision time</div></div>
+    <div><div class="stat-num">₹400<span>Cr</span></div><div class="stat-label">Bangalore OOH market</div></div>
+    <div><div class="stat-num">0</div><div class="stat-label">Personal data stored — ever</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker" data-cursor="read" data-clabel="LIVE FEED">
+  <div class="ticker-track">
+    <span class="ticker-item">Context-Aware Advertising <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Real-Time Audience Intelligence <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">AI-Powered OOH <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Smart City Ready <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Privacy-First Architecture <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Bangalore's First Intelligent Billboard Network <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Context-Aware Advertising <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Real-Time Audience Intelligence <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">AI-Powered OOH <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Smart City Ready <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Privacy-First Architecture <span class="ticker-sep">◆</span></span>
+    <span class="ticker-item">Bangalore's First Intelligent Billboard Network <span class="ticker-sep">◆</span></span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem reveal" id="problem">
+
+  <!-- VIDEO BACKGROUND -->
+  <div id="prob-video-wrap">
+    <video autoplay muted loop playsinline preload="auto" src="002.mp4"></video>
+    <div id="prob-video-overlay"></div>
+  </div>
+
+  <div data-cursor="read" data-clabel="READ">
+    <div class="s-label">The Problem</div>
+    <h2 class="s-title">₹400 crore market.<br><em>Zero intelligence.</em></h2>
+    <p>Every day, thousands of digital billboards across Bangalore play the same ads in the same loop — completely blind to who is actually watching.</p>
+    <p>A <strong>luxury car ad</strong> plays to autorickshaw drivers. A <strong>children's food brand</strong> runs at midnight. A <strong>monsoon offer</strong> goes live on a dry summer afternoon.</p>
+    <p>This is the gap Drishti AI was built to close — permanently.</p>
+  </div>
+  <div class="pcards">
+    <div class="pcard" data-cursor="hover" data-clabel="PROBLEM 1">
+      <div class="pcard-head"><span class="ms">loop</span><div class="pcard-title">Static loops waste premium slots</div></div>
+      <div class="pcard-desc">Fixed schedules ignore real audience composition. The same 4 ads run regardless of who's watching, when, or what the weather is doing.</div>
+    </div>
+    <div class="pcard" data-cursor="hover" data-clabel="PROBLEM 2">
+      <div class="pcard-head"><span class="ms">analytics_off</span><div class="pcard-title">Advertisers can't prove ROI</div></div>
+      <div class="pcard-desc">No data means no proof of reach. Brands push back on OOH pricing because digital ads offer measurement that billboards historically couldn't match.</div>
+    </div>
+    <div class="pcard" data-cursor="hover" data-clabel="PROBLEM 3">
+      <div class="pcard-head"><span class="ms">trending_down</span><div class="pcard-title">Screen owners systematically undercharge</div></div>
+      <div class="pcard-desc">Without intelligence, every slot is sold as a commodity. The 3× premium that data-backed placements command stays entirely unrealised.</div>
+    </div>
+    <div class="pcard" data-cursor="hover" data-clabel="PROBLEM 4">
+      <div class="pcard-head"><span class="ms">person_off</span><div class="pcard-title">Zero interactive engagement</div></div>
+      <div class="pcard-desc">Viewers walk past, glance, forget. No coupon, no trigger, no memory — and no proof it ever happened.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how reveal" id="how">
+  <div class="how-header">
+    <div class="s-label" style="text-align:center">The System</div>
+    <h2 class="s-title" style="text-align:center;max-width:520px;margin:0 auto 8px">Four steps.<br><em>Continuous intelligence.</em></h2>
+  </div>
+  <div class="how-grid">
+    <div class="how-step tilt" data-cursor="scan" data-clabel="DETECT">
+      <span class="step-num">01 / 04</span>
+      <div class="step-icon"><span class="ms">visibility</span></div>
+      <div class="step-title">Drishti sees</div>
+      <p class="step-desc">Camera and computer vision reads the environment — audience size, vehicle types, time of day, weather, ambient light — all in real time, all anonymously.</p>
+    </div>
+    <div class="how-step tilt" data-cursor="scan" data-clabel="ANALYSE">
+      <span class="step-num">02 / 04</span>
+      <div class="step-icon"><span class="ms">psychology</span></div>
+      <div class="step-title">Drishti thinks</div>
+      <p class="step-desc">AI decision engine scores every ad against current signals. In under 2 seconds it selects the highest-relevance ad for this exact moment and audience.</p>
+    </div>
+    <div class="how-step tilt" data-cursor="scan" data-clabel="DISPLAY">
+      <span class="step-num">03 / 04</span>
+      <div class="step-icon"><span class="ms">ads_click</span></div>
+      <div class="step-title">Drishti acts</div>
+      <p class="step-desc">The winning ad plays instantly. Indoors, interactive triggers activate — gestures, QR coupons, campaigns. On roads, context-matched creatives maximise the attention window.</p>
+    </div>
+    <div class="how-step tilt" data-cursor="scan" data-clabel="REPORT">
+      <span class="step-num">04 / 04</span>
+      <div class="step-icon"><span class="ms">monitoring</span></div>
+      <div class="step-title">Drishti reports</div>
+      <p class="step-desc">Every impression logged anonymously. Advertisers receive a live dashboard: audience breakdown, peak windows, dwell time, engagement — proof that moves budgets.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BILLBOARD DEMO -->
+<section class="demo-section reveal" id="demo">
+
+  <!-- VIDEO BACKGROUND -->
+  <div id="demo-video-wrap">
+    <video autoplay muted loop playsinline preload="auto" src="003.mp4"></video>
+    <div id="demo-video-overlay"></div>
+  </div>
+
+  <div class="demo-inner">
+    <div>
+      <div class="s-label">Live Demo</div>
+      <h2 class="s-title">Watch Drishti<br><em>decide in real time.</em></h2>
+      <p style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:28px">Hover over any context scenario and watch the AI billboard switch its creative instantly — exactly as it would on a real Bangalore screen.</p>
+      <div class="bb-controls">
+        <button class="ctx-btn active mag" data-ctx="morning" data-cursor="scan" data-clabel="MORNING RUSH">
+          <span class="cb-icon ms">wb_sunny</span>Morning rush hour — 08:00 AM
+        </button>
+        <button class="ctx-btn mag" data-ctx="rain" data-cursor="scan" data-clabel="RAIN TRIGGER">
+          <span class="cb-icon ms">rainy</span>Rain detected — weather trigger
+        </button>
+        <button class="ctx-btn mag" data-ctx="redsignal" data-cursor="scan" data-clabel="RED LIGHT">
+          <span class="cb-icon ms">traffic</span>Red light — 90s captive audience
+        </button>
+        <button class="ctx-btn mag" data-ctx="night" data-cursor="scan" data-clabel="NIGHT MODE">
+          <span class="cb-icon ms">nightlight</span>Weekend night — 22:00
+        </button>
+        <button class="ctx-btn mag" data-ctx="mall" data-cursor="scan" data-clabel="GESTURE">
+          <span class="cb-icon ms">waving_hand</span>Mall — family group, gesture detected
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="bb-frame">
+        <div class="bb-inner">
+          <div id="bb-content">
+            <div class="bb-grid-lines"></div>
+            <div id="bb-scan"></div>
+            <div class="bb-top">
+              <div id="bb-tag">Morning Rush — 08:00 AM</div>
+              <div class="bb-badge">DRISHTI AI · LIVE</div>
+            </div>
+            <div class="bb-mid">
+              <div id="bb-title" style="color:#fff">Swiggy Morning Bites</div>
+              <div id="bb-sub" style="color:rgba(255,255,255,.65)">Order breakfast in 15 minutes.
+Delivery near your signal stop.</div>
+            </div>
+            <div class="bb-bot">
+              <div class="bb-qr"><span class="ms">qr_code_2</span></div>
+              <div class="bb-sig">SIGNAL · ACTIVE · <span id="live-time">--:-- AM</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENARIOS -->
+<section class="scenarios reveal" id="scenarios">
+  <div class="s-label">Deployment</div>
+  <h2 class="s-title">Built for every<br><em>screen, every street.</em></h2>
+  <div class="tab-row">
+    <button class="tab-btn active mag" onclick="switchTab('road')" data-cursor="hover" data-clabel="ROADSIDE">Roadside Billboards</button>
+    <button class="tab-btn mag" onclick="switchTab('mall')" data-cursor="hover" data-clabel="INDOOR">Malls &amp; Retail</button>
+  </div>
+  <div class="tab-panel active" id="tab-road">
+    <div data-cursor="read" data-clabel="READ">
+      <p class="tab-desc">For signal junctions, highways, and flyovers — where audiences move fast and attention is measured in seconds. Drishti reads traffic context, not individuals.</p>
+      <ul class="feat-list">
+        <li><span class="ms">directions_car</span>Vehicle type detection — bikes vs cars vs autos signals audience demographics and income bracket instantly</li>
+        <li><span class="ms">traffic</span>Red light intelligence — when signals turn red, dwell jumps from 3s to 60s. Drishti switches to richer creatives automatically</li>
+        <li><span class="ms">rainy</span>Weather-triggered ads — rain starts, cab booking and raincoat ads activate across the network within seconds</li>
+        <li><span class="ms">show_chart</span>Peak hour pricing — live traffic density flagged as premium impression windows to advertisers in real time</li>
+        <li><span class="ms">shield</span>Zero personal data — only environment and vehicle metadata. Fully privacy-compliant by design</li>
+      </ul>
+    </div>
+    <div class="data-card tilt" data-cursor="scan" data-clabel="LIVE DATA">
+      <div class="data-row"><span class="dk">Time</span><span class="dv blink" id="live-time2">--:--</span></div>
+      <div class="data-row"><span class="dk">Signal status</span><span class="dv green">RED — 47s remaining</span></div>
+      <div class="data-row"><span class="dk">Vehicle density</span><span class="dv blink" id="live-density">HIGH — 340 vehicles/min</span></div>
+      <div class="data-row"><span class="dk">Dominant type</span><span class="dv">2-wheelers (62%)</span></div>
+      <div class="data-row"><span class="dk">Weather</span><span class="dv">Clear — 31°C</span></div>
+      <div class="data-row"><span class="dk">AI decision</span><span class="dv blue">Swiggy breakfast offer</span></div>
+      <div class="data-row"><span class="dk">Impression value</span><span class="dv green blink" id="live-value">+2.4× premium slot</span></div>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-mall">
+    <div data-cursor="read" data-clabel="READ">
+      <p class="tab-desc">For screens inside malls, multiplexes, and retail — where people linger, engage, and are open to acting on what they see.</p>
+      <ul class="feat-list">
+        <li><span class="ms">groups</span>Audience estimation — age group and gender composition detected anonymously, continuously</li>
+        <li><span class="ms">timer</span>Dwell time triggers — viewers pausing 3+ seconds activate QR coupons, scan-to-win offers</li>
+        <li><span class="ms">waving_hand</span>Gesture detection — wave your hand and the screen responds with a personalised moment</li>
+        <li><span class="ms">notifications_active</span>Crowd peak alerts — footfall spikes trigger premium slots and real-time rate updates for advertisers</li>
+        <li><span class="ms">bar_chart</span>Engagement proof — every interaction logged and delivered to brand dashboards as hard evidence</li>
+      </ul>
+    </div>
+    <div class="data-card tilt" data-cursor="scan" data-clabel="LIVE DATA">
+      <div class="data-row"><span class="dk">Location</span><span class="dv">Food court entrance</span></div>
+      <div class="data-row"><span class="dk">Audience in frame</span><span class="dv green">12 people detected</span></div>
+      <div class="data-row"><span class="dk">Dominant group</span><span class="dv">Families (70%)</span></div>
+      <div class="data-row"><span class="dk">Avg dwell time</span><span class="dv">4.2 seconds</span></div>
+      <div class="data-row"><span class="dk">Interaction</span><span class="dv green">Gesture detected</span></div>
+      <div class="data-row"><span class="dk">AI decision</span><span class="dv blue">QR coupon — Domino's</span></div>
+      <div class="data-row"><span class="dk">QR scan rate</span><span class="dv green">34% of viewers</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact reveal" id="impact">
+  <div class="impact-header">
+    <div class="s-label">The Numbers</div>
+    <h2 class="s-title">What intelligent screens<br><em>actually deliver.</em></h2>
+  </div>
+  <div class="impact-grid">
+    <div class="icell" data-cursor="hover" data-clabel="REVENUE">
+      <div class="icell-glow"></div>
+      <div class="inum">3<span>×</span></div>
+      <div class="ilabel">Increase in ad slot revenue per screen</div>
+    </div>
+    <div class="icell" data-cursor="hover" data-clabel="RELEVANCE">
+      <div class="icell-glow"></div>
+      <div class="inum">68<span>%</span></div>
+      <div class="ilabel">Improvement in ad relevance score</div>
+    </div>
+    <div class="icell" data-cursor="hover" data-clabel="SPEED">
+      <div class="icell-glow"></div>
+      <div class="inum">2<span>s</span></div>
+      <div class="ilabel">Time to select and switch ad content</div>
+    </div>
+    <div class="icell" data-cursor="hover" data-clabel="PRIVACY">
+      <div class="icell-glow"></div>
+      <div class="inum">0</div>
+      <div class="ilabel">Personal data stored or transmitted</div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<section class="brands reveal">
+  <p class="brands-label">Brands that win with context-intelligent OOH</p>
+  <div class="brands-grid">
+    <div class="brand-item" data-cursor="hover" data-clabel="SWIGGY">Swiggy</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="ZOMATO">Zomato</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="OLA">Ola</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="NYKAA">Nykaa</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="TANISHQ">Tanishq</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="MYNTRA">Myntra</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="HDFC">HDFC Bank</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="PHONEPE">PhonePe</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="BYJUS">Byju's</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="LENSKART">Lenskart</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="MANYAVAR">Manyavar</div>
+    <div class="brand-item" data-cursor="hover" data-clabel="CRED">CRED</div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section reveal">
+  <div class="quote-inner" data-cursor="read" data-clabel="TESTIMONIAL">
+    <span class="quote-mark">"</span>
+    <p class="quote-text">The moment our billboard understood it was raining and switched to our cab booking creative — that's when we knew this wasn't a gimmick. That single weather trigger doubled click-throughs from that junction in one week.</p>
+    <div class="quote-attr">Early Pilot Partner — Bengaluru OOH Operator</div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="whynow reveal">
+  <div class="s-label">Why Now</div>
+  <h2 class="s-title">The timing has never<br><em>been more perfect.</em></h2>
+  <div class="whynow-grid">
+    <div class="witem tilt" data-cursor="hover" data-clabel="REASON 1">
+      <div class="witem-bar"></div>
+      <div class="wnum">01</div>
+      <div class="witem-icon"><span class="ms">memory</span></div>
+      <div class="wtitle">AI is finally affordable</div>
+      <p class="wdesc">The same computer vision that cost lakhs three years ago now runs on a ₹8,000 edge device. YOLO and modern ML have eliminated the hardware barrier entirely.</p>
+    </div>
+    <div class="witem tilt" data-cursor="hover" data-clabel="REASON 2">
+      <div class="witem-bar"></div>
+      <div class="wnum">02</div>
+      <div class="witem-icon"><span class="ms">verified</span></div>
+      <div class="wtitle">Brands demand proof</div>
+      <p class="wdesc">After years of measurable digital ads, India's top brands now expect OOH to prove audience reach. The advertisers are ready — the screens just haven't caught up. Until now.</p>
+    </div>
+    <div class="witem tilt" data-cursor="hover" data-clabel="REASON 3">
+      <div class="witem-bar"></div>
+      <div class="wnum">03</div>
+      <div class="witem-icon"><span class="ms">location_city</span></div>
+      <div class="wtitle">Bangalore is the launchpad</div>
+      <p class="wdesc">India's tech capital has the highest concentration of data-hungry brands, the most digitally sophisticated buyers, and a ₹400Cr OOH market primed for disruption.</p>
+    </div>
+    <div class="witem tilt" data-cursor="hover" data-clabel="REASON 4">
+      <div class="witem-bar"></div>
+      <div class="wnum">04</div>
+      <div class="witem-icon"><span class="ms">bolt</span></div>
+      <div class="wtitle">First-mover window is narrow</div>
+      <p class="wdesc">No player in India's OOH space has deployed AI-driven context intelligence at scale. The window to own this category before global adtech giants arrive is open right now.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNER -->
+<section class="partner reveal" id="partner">
+  <div class="partner-inner">
+    <div>
+      <div class="s-label">Partner with Drishti</div>
+      <h2 class="partner-title">You bring the screens.<br>We bring the <em>intelligence.</em></h2>
+      <p class="partner-desc">Drishti AI is seeking 2–3 Bangalore-based OOH partners for a 60-day pilot. We install and operate the full AI layer — get in touch and we'll walk you through exactly how the partnership works.</p>
+      <ul class="partner-points">
+        <li><span class="ms">currency_rupee</span>Zero hardware cost to the screen owner</li>
+        <li><span class="ms">handshake</span>Simple, transparent partnership terms — discussed directly with you</li>
+        <li><span class="ms">build</span>We handle installation, maintenance, and updates</li>
+        <li><span class="ms">dashboard</span>Your advertisers receive a live analytics dashboard</li>
+        <li><span class="ms">task_alt</span>60-day pilot with full performance reporting included</li>
+      </ul>
+      <a href="mailto:hello@drishti.ai" class="btn-primary mag" data-cursor="cta" data-clabel="EMAIL US">Request a pilot →</a>
+    </div>
+    <div class="pilot-card tilt" data-cursor="hover" data-clabel="GET IN TOUCH">
+      <div class="pilot-header">
+        <h3>Get in Touch</h3>
+        <p>Let's find the right structure for you</p>
+      </div>
+      <div class="pilot-body">
+        <div class="pilot-row"><span class="pk">What we need from you</span><span class="pv">2 – 3 screens in Bangalore</span></div>
+        <div class="pilot-row"><span class="pk">What we bring</span><span class="pv ac">Full AI stack, installed</span></div>
+        <div class="pilot-row"><span class="pk">Pilot duration</span><span class="pv">60 days</span></div>
+        <div class="pilot-row"><span class="pk">Analytics dashboard</span><span class="pv">Included, live</span></div>
+        <div class="pilot-row"><span class="pk">Hardware &amp; install</span><span class="pv">We handle entirely</span></div>
+        <div class="pilot-row"><span class="pk">Personal data stored</span><span class="pv ac">Zero. Ever.</span></div>
+        <div class="pilot-row" style="border-bottom:none;padding-top:20px">
+          <a href="mailto:hello@drishti.ai" class="btn-primary mag" style="width:100%;text-align:center;display:block;padding:14px" data-cursor="cta" data-clabel="EMAIL US">Email us to discuss →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec reveal">
+  <div class="cta-glow"></div>
+  <div class="s-label" style="text-align:center">The Future</div>
+  <h2 class="cta-h">Every screen in India<br>will think like <em>this.</em></h2>
+  <p class="cta-p">Be the first OOH company in Bangalore to offer intelligent, data-backed advertising. The brands are waiting. The technology is ready. All that's missing is your screen.</p>
+  <div class="cta-btns">
+    <a href="mailto:hello@drishti.ai" class="btn-primary mag" data-cursor="cta" data-clabel="START NOW">Start the conversation</a>
+    <a href="#how" class="btn-outline mag" data-cursor="hover" data-clabel="EXPLORE">See how it works</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Drishti<span>AI</span></div>
+  <div class="footer-tag">दृष्टि — Vision · Intelligence · Impact</div>
+  <div class="footer-copy">© 2025 Drishti AI · Bengaluru, India</div>
+</footer>
+
+<script>
+/* ── CURSOR ENGINE ── */
+const orb=document.getElementById('c-orb'),ring=document.getElementById('c-ring'),dot=document.getElementById('c-dot'),lbl=document.getElementById('c-label'),ripWrap=document.getElementById('c-ripple-wrap');
+let mx=window.innerWidth/2,my=window.innerHeight/2,ox=mx,oy=my,rx=mx,ry=my,moving=false,moveT;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+  lbl.style.left=mx+'px';lbl.style.top=my+'px';
+  moving=true;clearTimeout(moveT);moveT=setTimeout(()=>moving=false,100);
+});
+
+document.addEventListener('click',e=>{
+  const r=document.createElement('div');r.className='c-ripple';
+  r.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px;width:60px;height:60px';
+  ripWrap.appendChild(r);setTimeout(()=>r.remove(),900);
+});
+
+function lerp(a,b,n){return a+(b-a)*n}
+(function loop(){
+  ox=lerp(ox,mx,.065);oy=lerp(oy,my,.065);
+  rx=lerp(rx,mx,.17);ry=lerp(ry,my,.17);
+  orb.style.left=ox+'px';orb.style.top=oy+'px';
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('[data-cursor]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{document.body.className='cs-'+el.dataset.cursor;lbl.textContent=el.dataset.clabel||'';});
+  el.addEventListener('mouseleave',()=>{document.body.className='';lbl.textContent='';});
+});
+
+/* ── MAGNETIC ── */
+document.querySelectorAll('.mag').forEach(b=>{
+  b.addEventListener('mousemove',e=>{
+    const r=b.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)*.3,dy=(e.clientY-r.top-r.height/2)*.3;
+    b.style.transform='translate('+dx+'px,'+dy+'px)';
+  });
+  b.addEventListener('mouseleave',()=>b.style.transform='translate(0,0)');
+});
+
+/* ── PARTICLE TRAIL ── */
+const cv=document.getElementById('pcanvas'),cx=cv.getContext('2d');
+cv.width=window.innerWidth;cv.height=window.innerHeight;
+window.addEventListener('resize',()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;});
+const pts=[];let lastT=0;
+function spawnPt(){
+  const now=Date.now();if(now-lastT<45||!moving)return;lastT=now;
+  pts.push({x:mx,y:my,vx:(Math.random()-.5)*.9,vy:(Math.random()-.5)*.9-.28,life:1,r:Math.random()*2.2+.7,h:Math.random()>.35?28:210});
+}
+(function drawPts(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(let i=pts.length-1;i>=0;i--){
+    const p=pts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.life-=.022;
+    if(p.life<=0){pts.splice(i,1);continue}
+    cx.beginPath();cx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);
+    cx.fillStyle=p.h===28?'rgba(232,130,12,'+(p.life*.5)+')':'rgba(77,159,255,'+(p.life*.35)+')';
+    cx.fill();
+  }
+  spawnPt();requestAnimationFrame(drawPts);
+})();
+
+/* ── HERO GLOW FOLLOW ── */
+const heroEl=document.getElementById('hero-section'),hf=document.getElementById('hero-follow'),hGrid=document.getElementById('hero-grid');
+heroEl.addEventListener('mousemove',e=>{
+  const r=heroEl.getBoundingClientRect();
+  hf.style.left=(e.clientX-r.left)+'px';hf.style.top=(e.clientY-r.top)+'px';
+  hGrid.style.backgroundPosition=((e.clientX-r.left)/r.width*18)+'px '+((e.clientY-r.top)/r.height*18)+'px';
+});
+
+/* ── TILT CARDS ── */
+document.querySelectorAll('.tilt').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform='perspective(600px) rotateX('+(-y*8)+'deg) rotateY('+(x*8)+'deg) translateY(-4px)';
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='perspective(600px) rotateX(0deg) rotateY(0deg) translateY(0)');
+});
+
+/* ── SCROLL REVEAL ── */
+document.querySelectorAll('.reveal').forEach(el=>{
+  new IntersectionObserver(([e])=>{if(e.isIntersecting)e.target.classList.add('visible');},{threshold:.1}).observe(el);
+});
+
+/* ── TAB SWITCHER ── */
+function switchTab(id){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['road','mall'][i]===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tilt').forEach(c=>c.style.transform='perspective(600px) rotateX(0deg) rotateY(0deg) translateY(0)');
+}
+
+/* ── BILLBOARD DEMO ── */
+const scenes={
+  morning:{bg:'linear-gradient(135deg,#1a0a00,#2d1500)',tBg:'rgba(232,130,12,.18)',tCol:'#f5a623',tag:'Morning Rush — 08:00 AM',title:'Swiggy Morning Bites',sub:'Order breakfast in 15 minutes.\nDelivery near your signal stop.',subCol:'rgba(255,255,255,.65)',scan:'rgba(232,130,12,.65)'},
+  rain:{bg:'linear-gradient(135deg,#001525,#002a45)',tBg:'rgba(77,159,255,.18)',tCol:'#4d9fff',tag:'Rain Detected — 22°C',title:'Ola — Ride safe,\nstay dry.',sub:'Nearest cab: 2 minutes away.\nBook before the jam starts.',subCol:'rgba(200,230,255,.6)',scan:'rgba(77,159,255,.65)'},
+  redsignal:{bg:'linear-gradient(135deg,#1a0000,#2e0000)',tBg:'rgba(220,50,50,.18)',tCol:'#ff6b6b',tag:'RED LIGHT — 90s Captive Audience',title:'CRED — Pay your\nbills. Earn rewards.',sub:'90 seconds is all you need.\nScan. Pay. Win.',subCol:'rgba(255,200,200,.6)',scan:'rgba(255,80,80,.65)'},
+  night:{bg:'linear-gradient(135deg,#050014,#110038)',tBg:'rgba(130,80,255,.18)',tCol:'#b07fff',tag:'Weekend Night — 22:00',title:'Zomato Nightout.\nOrder for the crew.',sub:'Night menu live now.\nFree delivery after 9PM.',subCol:'rgba(200,170,255,.6)',scan:'rgba(150,100,255,.65)'},
+  mall:{bg:'linear-gradient(135deg,#001a0a,#002e14)',tBg:'rgba(77,204,143,.18)',tCol:'#4dcc8f',tag:'Family Group — Gesture Detected',title:"Domino's — Scan for\na free slice. Right now.",sub:'12 people. 8s dwell. 1 gesture.\nQR activated — offer valid 5 minutes.',subCol:'rgba(170,255,210,.6)',scan:'rgba(77,204,143,.65)'}
+};
+const bbC=document.getElementById('bb-content'),bbTag=document.getElementById('bb-tag'),bbTitle=document.getElementById('bb-title'),bbSub=document.getElementById('bb-sub'),bbScanLine=document.getElementById('bb-scan');
+let scanInt,scanPos=0;
+
+function activateScene(key){
+  const s=scenes[key];if(!s)return;
+  bbC.style.background=s.bg;
+  bbTag.style.background=s.tBg;bbTag.style.color=s.tCol;bbTag.textContent=s.tag;
+  bbTitle.textContent=s.title;bbTitle.style.color='#fff';
+  bbSub.textContent=s.sub;bbSub.style.color=s.subCol;
+  bbScanLine.style.background='linear-gradient(90deg,transparent,'+s.scan+',transparent)';
+  clearInterval(scanInt);scanPos=0;
+  scanInt=setInterval(()=>{scanPos=(scanPos+1.8)%100;bbScanLine.style.top=scanPos+'%';},18);
+  document.querySelectorAll('.ctx-btn').forEach(b=>b.classList.toggle('active',b.dataset.ctx===key));
+}
+document.querySelectorAll('.ctx-btn').forEach(btn=>{
+  btn.addEventListener('mouseenter',()=>activateScene(btn.dataset.ctx));
+  btn.addEventListener('click',()=>activateScene(btn.dataset.ctx));
+});
+activateScene('morning');
+
+/* ── LIVE COUNTERS ── */
+let n=847320;
+const countEl=document.getElementById('live-count');
+(function tick(){n+=Math.floor(Math.random()*32+7);countEl.textContent=n.toLocaleString('en-IN');setTimeout(tick,1500+Math.random()*900);})();
+
+function liveTime(){
+  const d=new Date(),h=(d.getHours()%12||12).toString().padStart(2,'0'),m=d.getMinutes().toString().padStart(2,'0'),ap=d.getHours()>=12?'PM':'AM',str=h+':'+m+' '+ap;
+  document.querySelectorAll('#live-time,#live-time2').forEach(el=>{if(el)el.textContent=str;});
+}
+liveTime();setInterval(liveTime,30000);
+
+const dens=['HIGH — 312 vehicles/min','HIGH — 340 vehicles/min','PEAK — 382 vehicles/min','MODERATE — 245 vehicles/min'];
+setInterval(()=>{const el=document.getElementById('live-density');if(el)el.textContent=dens[Math.floor(Math.random()*dens.length)];},4200);
+
+const vals=['+2.1× premium slot','+2.4× premium slot','+2.7× premium slot','+3.0× premium slot'];
+setInterval(()=>{const el=document.getElementById('live-value');if(el)el.textContent=vals[Math.floor(Math.random()*vals.length)];},3600);
+</script>
+</body>
+</html>
